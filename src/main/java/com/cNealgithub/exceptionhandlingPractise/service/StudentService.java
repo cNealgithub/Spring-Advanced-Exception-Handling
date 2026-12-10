@@ -14,6 +14,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class StudentService {
@@ -43,6 +45,14 @@ public class StudentService {
         Page<Student> studentPage = studentRepo.findAll(pageable);
         return studentPage.map(student -> modelMapper.map(student, StudentResponseDto.class));
     }
+
+//    new technique of sending paginated data but wrapped as a list
+public List<StudentResponseDto> getAllStudentsNewWay(int page, int size, String sortBY) {
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(sortBY));
+    return studentRepo.findAll(pageRequest).getContent()
+            .stream().map(s -> modelMapper.map(s, StudentResponseDto.class))
+            .toList();
+}
 
     public StudentResponseDto GetStudentById(long studentId) {
         Student student = studentRepo.findById(studentId)
